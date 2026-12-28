@@ -1,39 +1,73 @@
 
-import pandas as pd
+import json
+import logging
 from pathlib import Path
+
+from src.ingestion import (
+    DataIngestion,
+    DataIngestionError
+)
+
+
+# Configure application logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 
-file_path = (
-    BASE_DIR / "data" / "raw" / "current_data.csv"
-)
 
-df = pd.read_csv(file_path)
+def main():
 
-print("=" * 50)
-print("DATASENTINEL AI")
-print("Initial Dataset Analysis")
-print("=" * 50)
+    print("=" * 60)
+    print("DATASENTINEL AI")
+    print("Data Ingestion Engine")
+    print("=" * 60)
 
-print("\nDataset Shape:")
-print(df.shape)
+    file_path = (
+        BASE_DIR
+        / "data"
+        / "raw"
+        / "current_data.csv"
+    )
 
-print("\nFirst Five Records:")
-print(df.head())
+    try:
 
-print("\nColumn Names:")
-print(df.columns.tolist())
+        # Create ingestion object
+        ingestion = DataIngestion(str(file_path))
 
-print("\nData Types:")
-print(df.dtypes)
+        # Load dataset
+        df = ingestion.load_data()
 
-print("\nMissing Values:")
-print(df.isnull().sum())
+        # Extract metadata
+        metadata = ingestion.get_metadata()
 
-print("\nDuplicate Records:")
-print(df.duplicated().sum())
+        print("\nDATASET PREVIEW")
+        print("-" * 60)
 
-print("\nStatistical Summary:")
-print(df.describe())
+        print(df.head())
 
-print("\nDataset analysis completed.")
+        print("\nDATASET METADATA")
+        print("-" * 60)
+
+        print(json.dumps(metadata, indent=4))
+
+        print("\nData ingestion completed successfully.")
+
+    except DataIngestionError as error:
+
+        logger.error(
+            "Data ingestion failed: %s",
+            error
+        )
+
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
